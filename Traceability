@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electrolyser Manufacturing Flow - Traceability, Stack Manufacturing, Vendor Routing & Testing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: 2px solid #2d3748;
+        }
+        
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .phase {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 5px solid #4299e1;
+        }
+        
+        .phase-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .phase-number {
+            background: #4299e1;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .flow-row {
+            display: flex;
+            align-items: stretch;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .flow-box {
+            flex: 1;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .flow-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .box-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+        
+        .box-content {
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+        
+        /* Color schemes for different box types */
+        .input-box {
+            background: #e6f7ff;
+            border-color: #1890ff;
+        }
+        
+        .process-box {
+            background: #fff7e6;
+            border-color: #fa8c16;
+        }
+        
+        .system-box {
+            background: #f6ffed;
+            border-color: #52c41a;
+        }
+        
+        .quality-box {
+            background: #fff0f6;
+            border-color: #eb2f96;
+        }
+        
+        .vendor-box {
+            background: #f9f0ff;
+            border-color: #722ed1;
+        }
+        
+        .output-box {
+            background: #e6fffb;
+            border-color: #13c2c2;
+        }
+        
+        .arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4299e1;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .vertical-arrow {
+            text-align: center;
+            color: #4299e1;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .parallel-flows {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .icon {
+            margin-right: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .flow-row {
+                flex-direction: column;
+            }
+            
+            .arrow {
+                transform: rotate(90deg);
+            }
+            
+            .parallel-flows {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏭 Electrolyser Manufacturing Flow Diagram</h1>
+        <p class="subtitle">Traceability, Stack Manufacturing, Vendor Routing & Testing</p>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box input-box"></div>
+                <span>Input/Data</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box process-box"></div>
+                <span>Process/Operation</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box system-box"></div>
+                <span>MES System</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box quality-box"></div>
+                <span>Quality/Inspection</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box vendor-box"></div>
+                <span>Vendor Operations</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box output-box"></div>
+                <span>Output/Result</span>
+            </div>
+        </div>
+        
+        <div class="flow-diagram">
+            
+            <!-- PHASE 1: Master Data & Configuration -->
+            <div class="phase">
+                <div class="phase-title">
+                    <div class="phase-number">1</div>
+                    Master Data & Configuration Setup
+                </div>
+                
+                <div class="flow-row">
+                    <div class="flow-box input-box">
+                        <div class="box-title">📋 Engineering/Master Data Team</div>
+                        <div class="box-content">Define & release approved electrolyser BOMs: cells, stacks, skids, BOP, EPU, routings, torque strategies, test plans, EPU config rules, serialisation logic with version control</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="flow-box system-box">
+                        <div class="box-title">💾 Configuration Storage</div>
+                        <div class="box-content">Version-controlled master data repository with vendor routing master, product configurations, and engineering rules</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 2: Serialisation & Material Preparation -->
+            <div class="phase">
+                <div class="phase-title">
+                    <div class="phase-number">2</div>
+                    Serialisation & Material Preparation
+                </div>
+                
+                <div class="flow-row">
+                    <div class="flow-box system-box">
+                        <div class="box-title">🏷️ MES System - Serial Generation</div>
+                        <div class="box-content">Generate unique serial numbers/QR codes for: raw materials, cells, plates, membranes, sub-assemblies, stacks, skids, EPU modules, EPU panels, power electronics, finished systems</div>
+                    </div>
+                </div>
+                
+                <div class="vertical-arrow">↓</div>
+                
+                <div class="flow-row">
+                    <div class="flow-box process-box">
+                        <div class="box-title">📦 Raw Material Store/Kitting Operator</div>
+                        <div class="box-content">Issue only quality-released materials by scanning serials against approved BOM to ensure electrical & mechanical compatibility</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="flow-box system-box">
+                        <div class="box-title">🔗 MES System - Traceability Link</div>
+                        <div class="box-content">Digitally link issued material serials to consuming cell, sub-assembly, stack, or EPU module. Maintain parent-child genealogy</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 3: Manufacturing Operations -->
+            <div class="phase">
+                <div class="phase-title">
+                    <div class="phase-number">3</div>
+                    Manufacturing Operations (Parallel Processes)
+                </div>
+                
+                <div class="parallel-flows">
+                    <!-- Stack Manufacturing Path -->
+                    <div style="border: 2px dashed #fa8c16; padding: 15px; border-radius: 8px;">
+                        <h3 style="color: #fa8c16; margin-bottom: 10px;">Stack Manufacturing Path</h3>
+                        
+                        <div class="flow-box process-box" style="margin-bottom: 10px;">
+                            <div class="box-title">🔧 Cell Assembly Operator</div>
+                            <div class="box-content">Assemble electrolyser cells per approved routings & work instructions using serialised materials</div>
+                        </div>
+                        
+                        <div class="vertical-arrow">↓</div>
+                        
+                        <div class="flow-box process-box" style="margin-bottom: 10px;">
+                            <div class="box-title">⚙️ Sub-Assembly Operator</div>
+                            <div class="box-content">Assemble approved cell serials into sub-assemblies and stack-ready modules per released routings</div>
+                        </div>
+                        
+                        <div class="vertical-arrow">↓</div>
+                        
+                        <div class="flow-box process-box">
+                            <div class="box-title">🏗️ Stack Assembly Operator</div>
+                            <div class="box-content">Assemble electrolyser stack per approved BOM, compression sequence, torque strategy (critical to electrochemical performance)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- EPU Manufacturing Path -->
+                    <div style="border: 2px dashed #fa8c16; padding: 15px; border-radius: 8px;">
+                        <h3 style="color: #fa8c16; margin-bottom: 10px;">EPU Manufacturing Path</h3>
+                        
+                        <div class="flow-box process-box">
+                            <div class="box-title">⚡ EPU Assembly/Integration Operator</div>
+                            <div class="box-content">Assemble EPU cabinets, rectifiers, transformers, control panels, protection systems per approved EPU routings & wiring diagrams</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="vertical-arrow">↓</div>
+                
+                <!-- Process Equipment Capture -->
+                <div class="flow-row">
+                    <div class="flow-box process-box">
+                        <div class="box-title">🔨 Process Equipment/Tools/Instruments</div>
+                        <div class="box-content">Capture actual torque values, tightening sequence, electrical parameters, insulation resistance, continuity, functional checks during stack & EPU assembly</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="flow-box system-box">
+                        <div class="box-title">✅ MES System - Parameter Validation</div>
+                        <div class="box-content">Validate mechanical & electrical parameters against tolerances for stacks & EPUs. Flag deviations in real-time</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 4: In-Process Quality Control -->
+            <div class="phase">
+                <div class="phase-title">
+                    <div class="phase-number">4</div>
+                    In-Process Quality Control
+                </div>
+                
+                <div class="flow-row">
+                    <div class="flow-box quality-box">
+                        <div class="box-title">🔍 In-Process Quality Inspector</div>
+                        <div class="box-content">Record inspection results at checkpoints: cell assembly, stack build, EPU assembly, wiring verification, intermediate safety checks</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="flow-box system-box">
+                        <div class="box-title">🚫 MES System - Quality Hold</div>
+                        <div class="box-content">Automatically place affected stack/EPU serials on quality hold for inspection failure, wiring error, or parameter deviation</div>
+                    </div>
+                </div>
+                
+                <div class="vertical-arrow">↓ (If Non-Conforming)</div>
+                
+                <div class="flow-row">
+                    <div class="flow-box process-box">
+                        <div class="box-title">🔧 Rework/Repair Operator</div>
+                        <div class="box-content">Perform approved corrective actions on non-conforming cells, stacks, EPU components while preserving original serial genealogy</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="flow-box quality-box">
+                        <div class="box-title">✍️ Production Supervisor</div>
+                        <div class="box-content">Review & approve deviations, rework completion, conditional acceptance for stack/EPU assemblies with mandatory reason codes</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 5: Vendor Routing & External Operations -->
+            <div class="phase">
+                <div class="phase-title">
+                    <div class="phase-number">5</div>
+                    Vendor Routing & External Operations
+                </div>
+                
+                <div class="flow-row">
+                    <div class="flow-box input-box">
+                        <div class="box-title">🤝 Vendor Management/Planning Team</div>
+                        <div class="box-content">Assign approved vendors to operations: coating, machining, EPU panel fabrication, specialised electrical testing per vendor routing master</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="flow-box system-box">
+                        <div class="box-title">📤 MES System - Vendor Work Order</div>
+                        <div class="box-content">Generate vendor work orders referencing original L&T serial numbers for stacks, EPU modules, or components sent outside plant</div>
+                    </div>
+                </div>
+                
+                <div class="vertical-arrow">↓</div>
+                
+                <div class="flow-row">
+                    <div class="flow-box vendor-box">
+                        <div class="box-title">📥 Vendor Operator - Receipt</div>
+                        <div class="box-content">Receive, scan, acknowledge electrolyser stack parts/EPU components via secure web-based vendor portal</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="flow-box vendor-box">
+                        <div class="box-title">⚙️ Vendor Operator - Processing</div>
+                        <div class="box-content">Capture milestone completion, mechanical/electrical process data by scanning serials at each vendor operation</div>
+                    </div>
+                </div>
+                
+                <div class="vertical-arrow">↓</div>
+                
+                <div class="flow-row">
+                    <div class="flow-box system-box">
+                        <div class="box-title">🏷️ MES System - Derived QR Generation</div>
+                        <div class="box-content">Allow controlled generation of derived QR codes at vendor locations (where physical labels can't be sustained), mandatorily linked to original L&T serials</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="flow-box system-box">
+                        <div class="box-title">🔗 MES System - Genealogy Maintenance</div>
+                        <div class="box-content">Maintain continuous genealogy across L&T & vendor operations, prevent orphan serials across stack & EPU flows</div>
+                    </div>
+                </div>
+                
+                <div class="vertical-arrow">↓</div>
+                
+                <div class="flow-row">
+                    <div class="flow-box vendor-box">
+                        <div class="box-title">📦 Vendor Operator - Return</div>
+                        <div class="box-content">Return processed stack/EPU components with inspection data, electrical test reports, statutory compliance documents</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="flow-box quality-box">
+                        <div class="box-title">🔍 Incoming Quality Inspector</div>
+                        <div class="box-content">Perform inspection on vendor-returned stack/EPU materials, record results against serial numbers</div>
+                    </div>
+                </div>
+                
+                <div class="vertical-arrow">↓</div>
+                
+                <div class="flow-row">
+                    <div class="flow-box system-box">
+                        <div class="box-title">🚫 MES System - Quality Gate</div>
+                        <div class="box-content">Block further processing/integration of stack/EPU items until quality release is approved</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 6: Testing & Validation -->
+            <div class="phase">
+                <div class="phase-title">
+                    <div class="phase-number">6</div>
+                    Testing & Validation
+                </div>
+                
+                <div class="parallel-flows">
+                    <div class="flow-box process-box">
+                        <div class="box-title">🧪 Stack Testing</div>
+                        <div class="box-content">Test Operator executes stack testing: performance, leak, safety per approved test plans. Capture results digitally</div>
+                    </div>
+                    
+                    <div class="flow-box process-box">
+                        <div class="box-title">⚡ EPU Testing</div>
+                        <div class="box-content">Test Operator executes EPU testing: functional, load, protection, interlock per approved test plans. Capture results digitally</div>
+                    </div>
+                </div>
+                
+                <div class="vertical-arrow">↓</div>
+                
+                <div class="flow-row">
+                    <div class="flow-box system-box">
+                        <div class="box-title">✅ MES System - Test Evaluation</div>
+                        <div class="box-content">Automatically evaluate stack & EPU test results against acceptance criteria. Determine pass/fail status independently and at system level</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 7: Quality Release & Final Processing -->
+            <div class="phase">
+                <div class="phase-title">
+                    <div class="phase-number">7</div>
+                    Quality Release & Final Processing
+                </div>
+                
+                <div class="flow-row">
+                    <div class="flow-box quality-box">
+                        <div class="box-title">🎯 Quality Authority</div>
+                        <div class="box-content">Digitally release or reject stacks, EPUs, integrated electrolyser systems based on consolidated mechanical, electrical, functional results</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="flow-box system-box">
+                        <div class="box-title">✅ MES System - Release Gate</div>
+                        <div class="box-content">Ensure only quality-released stacks & EPUs are eligible for skid integration, packing, dispatch, or customer delivery</div>
+                    </div>
+                </div>
+                
+                <div class="vertical-arrow">↓</div>
+                
+                <div class="flow-row">
+                    <div class="flow-box output-box">
+                        <div class="box-title">📦 Final Output</div>
+                        <div class="box-content">Quality-released stacks & EPUs ready for skid integration, packing, dispatch, and customer delivery</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHASE 8: Traceability & System Integration -->
+            <div class="phase">
+                <div class="phase-title">
+                    <div class="phase-number">8</div>
+                    Traceability & System Integration (Continuous)
+                </div>
+                
+                <div class="parallel-flows">
+                    <div class="flow-box system-box">
+                        <div class="box-title">🔍 Complete Traceability</div>
+                        <div class="box-content">MES provides complete forward/backward traceability from any stack/EPU serial to all materials, vendors, processes, inspections, test results</div>
+                    </div>
+                    
+                    <div class="flow-box system-box">
+                        <div class="box-title">📜 Audit Trail</div>
+                        <div class="box-content">Maintain immutable, audit-ready trails for all stack/EPU transactions, approvals, deviations, serial relationships</div>
+                    </div>
+                    
+                    <div class="flow-box system-box">
+                        <div class="box-title">🔗 SAP Integration</div>
+                        <div class="box-content">Integrate with SAP for material movements, subcontracting, WIP updates, serial sync, EPU asset tracking, quality status - single source of truth</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Key System Capabilities -->
+            <div class="phase" style="border-left-color: #722ed1;">
+                <div class="phase-title">
+                    <div class="phase-number" style="background: #722ed1;">🎯</div>
+                    Key System Capabilities & Controls
+                </div>
+                
+                <div class="parallel-flows">
+                    <div class="flow-box system-box">
+                        <div class="box-title">🔢 Serial Management</div>
+                        <div class="box-content">Globally unique, non-reusable serial/batch numbers. Configurable rules, multi-level parent-child relationships</div>
+                    </div>
+                    
+                    <div class="flow-box system-box">
+                        <div class="box-title">🚫 Serial Controls</div>
+                        <div class="box-content">Prevent orphan serials, enforce reason-code-based replacement with attribute inheritance</div>
+                    </div>
+                    
+                    <div class="flow-box system-box">
+                        <div class="box-title">📊 Unified Genealogy</div>
+                        <div class="box-content">Single unified view combining L&T + vendor serial data with full audit timestamps, configurable depth</div>
+                    </div>
+                    
+                    <div class="flow-box system-box">
+                        <div class="box-title">🤝 Vendor Management</div>
+                        <div class="box-content">Version-controlled vendor routing master, automatic routing determination, vendor performance metrics</div>
+                    </div>
+                    
+                    <div class="flow-box system-box">
+                        <div class="box-title">👁️ Real-time Visibility</div>
+                        <div class="box-content">Real-time vendor processing status, milestone tracking, quality checks, document completion</div>
+                    </div>
+                    
+                    <div class="flow-box system-box">
+                        <div class="box-title">📋 Compliance</div>
+                        <div class="box-content">End-to-end traceability, audit-ready logs, regulatory & export requirement compliance</div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #f7fafc; border-radius: 10px; border-left: 5px solid #4299e1;">
+            <h3 style="color: #2d3748; margin-bottom: 10px;">📌 Key Notes:</h3>
+            <ul style="margin-left: 20px; color: #4a5568; line-height: 1.8;">
+                <li><strong>Complete Genealogy:</strong> Raw materials → cells → sub-assemblies → stacks → EPU integration → skid-level system → test results</li>
+                <li><strong>Dual Manufacturing Paths:</strong> Stack manufacturing and EPU assembly run in parallel, both integrated with traceability</li>
+                <li><strong>Vendor Integration:</strong> Seamless tracking across internal and external operations with derived QR code management</li>
+                <li><strong>Quality Gates:</strong> Multiple inspection points with automatic holds and approvals</li>
+                <li><strong>Real-time Validation:</strong> Immediate parameter checking, deviation flagging, and quality status updates</li>
+                <li><strong>SAP Integration:</strong> Single source of truth for material movements, inventory, and compliance</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
